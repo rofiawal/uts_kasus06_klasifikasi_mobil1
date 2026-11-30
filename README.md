@@ -1,14 +1,17 @@
 # UTS Klasifikasi Machine Learning - Kasus 6: Prediksi Negara Asal Mobil
 
 **Nama:** Muhammad Rofi' Awaluddin | **NIM:** 23552011025
+
 **Mata kuliah:** Intelegensi Buatan | **Program Studi:** Teknik Informatika, Universitas Teknologi Bandung
 
 Klasifikasi multikelas **Origin** (USA / Europe / Japan) dari spesifikasi teknis mobil (`dataset/kasus06_cars.csv`, 406 baris) dengan pipeline scikit-learn yang anti data leakage.
+
 **Model terpilih:** Random Forest | **Data test:** Accuracy **0,878**, Macro-F1 **0,843**, Balanced Accuracy **0,875**
 
 [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rofiawal/uts_kasus06_klasifikasi_mobil1/blob/main/notebook/kasus06_colab.ipynb)
 
 **Struktur:** `fitur.py` (audit, rekayasa fitur, preprocessing) | `latih.py` (split, CV, training, test 1x, simpan model) | `app.py` (Streamlit) | `models/model_kasus06.joblib` (dibuat ulang oleh `latih.py`) | `notebook/kasus06_colab.ipynb` | `reports/`
+
 **Menjalankan:** `pip install -r requirements.txt` -> `python latih.py` -> `streamlit run app.py`
 
 ## 1. Audit Data
@@ -67,9 +70,18 @@ Model dipilih berdasarkan **Macro-F1** karena kelas tidak seimbang. Random Fores
 
 Macro-Precision 0,825 | Macro-Recall 0,875 | **Macro-F1 0,843** | Weighted-F1 0,885 | Accuracy 0,878. Confusion matrix (baris = aktual; urutan Europe, Japan, USA): `[[13,2,0],[2,14,0],[5,1,45]]`.
 
-![Confusion Matrix](reports/confusion_matrix.png)
-![Tab Prediksi](reports/app_prediksi.png)
-![Tab Metrik Evaluasi](reports/app_metrik.png)
+<p align="center">
+  <img src="reports/confusion_matrix.png" alt="Confusion Matrix" width="380">
+</p>
+
+<p align="center">
+  <img src="reports/app_prediksi.png" alt="Tab Prediksi" width="600">
+</p>
+
+<p align="center">
+  <img src="reports/app_metrik.png" alt="Tab Metrik Evaluasi" width="600">
+</p>
+
 
 - **Macro-F1** (rata-rata F1 tiga kelas) menunjukkan model tidak hanya baik pada USA yang mayoritas; Weighted-F1 lebih tinggi karena terdongkrak USA.
 - **USA paling mudah dikenali** (precision 1,000: tidak ada mobil non-USA yang salah diprediksi USA). Fitur terpenting: `Displacement` (0,20), `Disp_per_Cyl` (0,18), `Miles_per_Gallon` (0,12); mobil USA bermesin besar dan boros.
