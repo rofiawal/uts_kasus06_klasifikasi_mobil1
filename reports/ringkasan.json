@@ -1,0 +1,181 @@
+{
+  "model_name": "Random Forest",
+  "classes": [
+    "Europe",
+    "Japan",
+    "USA"
+  ],
+  "raw_input_columns": [
+    "Miles_per_Gallon",
+    "Cylinders",
+    "Displacement",
+    "Horsepower",
+    "Weight_in_lbs",
+    "Acceleration",
+    "Year"
+  ],
+  "final_features": [
+    "Miles_per_Gallon",
+    "Cylinders",
+    "Displacement",
+    "Horsepower",
+    "Weight_in_lbs",
+    "Acceleration",
+    "Model_Year"
+  ],
+  "dropped_columns": {
+    "Name": "teks identitas; merek = proxy langsung Origin (leakage)"
+  },
+  "train_ranges": {
+    "Miles_per_Gallon": {
+      "min": 10.0,
+      "max": 46.6,
+      "median": 23.0
+    },
+    "Cylinders": {
+      "min": 3.0,
+      "max": 8.0,
+      "median": 4.0
+    },
+    "Displacement": {
+      "min": 68.0,
+      "max": 455.0,
+      "median": 146.0
+    },
+    "Horsepower": {
+      "min": 46.0,
+      "max": 225.0,
+      "median": 93.0
+    },
+    "Weight_in_lbs": {
+      "min": 1613.0,
+      "max": 5140.0,
+      "median": 2822.5
+    },
+    "Acceleration": {
+      "min": 8.0,
+      "max": 24.8,
+      "median": 15.5
+    }
+  },
+  "year_range": [
+    1970,
+    1982
+  ],
+  "imputer_medians_train": {
+    "Miles_per_Gallon": 23.0,
+    "Cylinders": 4.0,
+    "Displacement": 146.0,
+    "Horsepower": 93.0,
+    "Weight_in_lbs": 2822.5,
+    "Acceleration": 15.5,
+    "Model_Year": 1976.0
+  },
+  "cv_results": [
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.8177884615384615,
+      "Accuracy_std": 0.03212459563901799,
+      "Balanced_Acc": 0.7978609737146323,
+      "F1_macro": 0.7650405506601493,
+      "F1_macro_std": 0.04608582649904346
+    },
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.7190384615384616,
+      "Accuracy_std": 0.047669038988703234,
+      "Balanced_Acc": 0.6715485056948471,
+      "F1_macro": 0.6364633381790246,
+      "F1_macro_std": 0.04964374695731043
+    },
+    {
+      "Model": "KNN (k=7)",
+      "Accuracy": 0.7222596153846154,
+      "Accuracy_std": 0.042146655935066495,
+      "Balanced_Acc": 0.6091839596717645,
+      "F1_macro": 0.6052802542153882,
+      "F1_macro_std": 0.06069115498980859
+    }
+  ],
+  "test_metrics": {
+    "accuracy": 0.8780487804878049,
+    "balanced_accuracy": 0.860375816993464,
+    "precision_macro": 0.8251446435237028,
+    "recall_macro": 0.860375816993464,
+    "f1_macro": 0.8386604641856743,
+    "f1_weighted": 0.8822943811671009
+  },
+  "confusion_matrix": [
+    [
+      13,
+      2,
+      0
+    ],
+    [
+      2,
+      13,
+      1
+    ],
+    [
+      4,
+      1,
+      46
+    ]
+  ],
+  "brand_experiment": {
+    "tanpa_merek_f1_macro": 0.6364633381790246,
+    "dengan_merek_f1_macro": 0.9966869823409908,
+    "tanpa_merek_accuracy": 0.7190384615384616,
+    "dengan_merek_accuracy": 0.9969230769230769
+  },
+  "n_train": 324,
+  "n_test": 82,
+  "random_state": 42,
+  "test_size": 0.2,
+  "cv_folds": 5,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.13.18",
+  "trained_at_utc": "2026-11-27T02:24:43+00:00",
+  "audit": {
+    "bentuk": [
+      406,
+      9
+    ],
+    "tipe_data": {
+      "Name": "str",
+      "Miles_per_Gallon": "float64",
+      "Cylinders": "int64",
+      "Displacement": "float64",
+      "Horsepower": "float64",
+      "Weight_in_lbs": "int64",
+      "Acceleration": "float64",
+      "Year": "str",
+      "Origin": "str"
+    },
+    "duplikat_baris_penuh": 0,
+    "duplikat_nama": 95,
+    "missing": {
+      "Miles_per_Gallon": 8,
+      "Horsepower": 6
+    },
+    "distribusi_kelas": {
+      "USA": 254,
+      "Japan": 79,
+      "Europe": 73
+    },
+    "tahun_tidak_valid": 0,
+    "rentang_tahun": [
+      1970,
+      1982
+    ],
+    "tahun_tidak_ada": [
+      1981
+    ],
+    "nilai_tak_wajar_nonpositif": {},
+    "nama_mencurigakan": [
+      "honda Accelerationord",
+      "honda Accelerationord cvcc",
+      "honda Accelerationord lx"
+    ]
+  }
+}
