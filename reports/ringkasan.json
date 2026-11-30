@@ -21,8 +21,94 @@
     "Horsepower",
     "Weight_in_lbs",
     "Acceleration",
-    "Model_Year"
+    "Model_Year",
+    "HP_per_Weight",
+    "Disp_per_Cyl"
   ],
+  "feature_set_name": "B. Dasar + rasio (HP_per_Weight, Disp_per_Cyl)",
+  "feature_set_cv": [
+    {
+      "Set fitur": "A. Dasar (6 numerik + Model_Year)",
+      "n_fitur": 7,
+      "F1_LR": 0.6364633381790246,
+      "F1_RF": 0.7650405506601493,
+      "F1_rata2": 0.7007519444195869
+    },
+    {
+      "Set fitur": "B. Dasar + rasio (HP_per_Weight, Disp_per_Cyl)",
+      "n_fitur": 9,
+      "F1_LR": 0.6942005236232096,
+      "F1_RF": 0.8047836981567574,
+      "F1_rata2": 0.7494921108899835
+    },
+    {
+      "Set fitur": "C. B tanpa Miles_per_Gallon",
+      "n_fitur": 8,
+      "F1_LR": 0.6920439052616618,
+      "F1_RF": 0.791759475393145,
+      "F1_rata2": 0.7419016903274034
+    },
+    {
+      "Set fitur": "D. B tanpa Displacement & Cylinders (redundan)",
+      "n_fitur": 7,
+      "F1_LR": 0.6699663300517302,
+      "F1_RF": 0.761716920785242,
+      "F1_rata2": 0.7158416254184861
+    }
+  ],
+  "high_corr_pairs": [
+    [
+      "Cylinders",
+      "Displacement",
+      0.953
+    ],
+    [
+      "Displacement",
+      "Weight_in_lbs",
+      0.935
+    ],
+    [
+      "Displacement",
+      "Horsepower",
+      0.905
+    ],
+    [
+      "Cylinders",
+      "Weight_in_lbs",
+      0.899
+    ],
+    [
+      "Horsepower",
+      "Weight_in_lbs",
+      0.868
+    ],
+    [
+      "Cylinders",
+      "Horsepower",
+      0.852
+    ],
+    [
+      "Miles_per_Gallon",
+      "Weight_in_lbs",
+      -0.832
+    ],
+    [
+      "Miles_per_Gallon",
+      "Displacement",
+      -0.812
+    ]
+  ],
+  "feature_importance": {
+    "Miles_per_Gallon": 0.1188,
+    "Cylinders": 0.0568,
+    "Displacement": 0.2033,
+    "Horsepower": 0.0958,
+    "Weight_in_lbs": 0.1082,
+    "Acceleration": 0.087,
+    "Model_Year": 0.0501,
+    "HP_per_Weight": 0.0965,
+    "Disp_per_Cyl": 0.1836
+  },
   "dropped_columns": {
     "Name": "teks identitas; merek = proxy langsung Origin (leakage)"
   },
@@ -69,41 +155,43 @@
     "Horsepower": 93.0,
     "Weight_in_lbs": 2822.5,
     "Acceleration": 15.5,
-    "Model_Year": 1976.0
+    "Model_Year": 1976.0,
+    "HP_per_Weight": 34.317,
+    "Disp_per_Cyl": 33.333
   },
   "cv_results": [
     {
       "Model": "Random Forest",
-      "Accuracy": 0.8177884615384615,
-      "Accuracy_std": 0.03212459563901799,
-      "Balanced_Acc": 0.7978609737146323,
-      "F1_macro": 0.7650405506601493,
-      "F1_macro_std": 0.04608582649904346
-    },
-    {
-      "Model": "Logistic Regression",
-      "Accuracy": 0.7190384615384616,
-      "Accuracy_std": 0.047669038988703234,
-      "Balanced_Acc": 0.6715485056948471,
-      "F1_macro": 0.6364633381790246,
-      "F1_macro_std": 0.04964374695731043
+      "Accuracy": 0.8517788461538462,
+      "Accuracy_std": 0.0399436779884202,
+      "Balanced_Acc": 0.8289804233706672,
+      "F1_macro": 0.8047836981567574,
+      "F1_macro_std": 0.0414740596717793
     },
     {
       "Model": "KNN (k=7)",
-      "Accuracy": 0.7222596153846154,
-      "Accuracy_std": 0.042146655935066495,
-      "Balanced_Acc": 0.6091839596717645,
-      "F1_macro": 0.6052802542153882,
-      "F1_macro_std": 0.06069115498980859
+      "Accuracy": 0.7838942307692307,
+      "Accuracy_std": 0.04041951330994744,
+      "Balanced_Acc": 0.70863048875244,
+      "F1_macro": 0.694838437117514,
+      "F1_macro_std": 0.06108182047076479
+    },
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.7714423076923077,
+      "Accuracy_std": 0.04278100626494683,
+      "Balanced_Acc": 0.7212618682130877,
+      "F1_macro": 0.6942005236232096,
+      "F1_macro_std": 0.04869439595327011
     }
   ],
   "test_metrics": {
     "accuracy": 0.8780487804878049,
-    "balanced_accuracy": 0.860375816993464,
-    "precision_macro": 0.8251446435237028,
-    "recall_macro": 0.860375816993464,
-    "f1_macro": 0.8386604641856743,
-    "f1_weighted": 0.8822943811671009
+    "balanced_accuracy": 0.8746732026143791,
+    "precision_macro": 0.8245098039215687,
+    "recall_macro": 0.8746732026143791,
+    "f1_macro": 0.8429473304473305,
+    "f1_weighted": 0.884525789251399
   },
   "confusion_matrix": [
     [
@@ -113,13 +201,13 @@
     ],
     [
       2,
-      13,
-      1
+      14,
+      0
     ],
     [
-      4,
+      5,
       1,
-      46
+      45
     ]
   ],
   "brand_experiment": {
@@ -134,8 +222,8 @@
   "test_size": 0.2,
   "cv_folds": 5,
   "sklearn_version": "1.9.1",
-  "python_version": "3.13.18",
-  "trained_at_utc": "2026-11-27T02:24:43+00:00",
+  "python_version": "3.11.7",
+  "trained_at_utc": "2026-11-30T22:41:51+00:00",
   "audit": {
     "bentuk": [
       406,

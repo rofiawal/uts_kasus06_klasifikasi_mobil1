@@ -3,122 +3,83 @@
 **Nama:** Muhammad Rofi' Awaluddin | **NIM:** 23552011025
 **Mata kuliah:** Intelegensi Buatan | **Program Studi:** Teknik Informatika, Universitas Teknologi Bandung
 
-Klasifikasi multikelas **Origin** (USA / Europe / Japan) dari spesifikasi teknis mobil, dengan pipeline scikit-learn yang menjaga disiplin anti data leakage.
+Klasifikasi multikelas **Origin** (USA / Europe / Japan) dari spesifikasi teknis mobil (`dataset/kasus06_cars.csv`, 406 baris) dengan pipeline scikit-learn yang anti data leakage.
+**Model terpilih:** Random Forest | **Data test:** Accuracy **0,878**, Macro-F1 **0,843**, Balanced Accuracy **0,875**
 
-- **Dataset:** `dataset/kasus06_cars.csv` (406 baris, 9 kolom)
-- **Model terpilih:** Random Forest (dibandingkan dengan Logistic Regression dan KNN)
-- **Hasil data test:** Accuracy **0,878** | Macro-F1 **0,839** | Balanced Accuracy **0,860**
-- **Aplikasi:** Streamlit (`app.py`) | **Notebook Colab:** `notebook/kasus06_colab.ipynb`
+[![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rofiawal/uts_kasus06_klasifikasi_mobil1/blob/main/notebook/kasus06_colab.ipynb)
 
-## Struktur Repositori
-
-```
-.
-├── dataset/kasus06_cars.csv
-├── fitur.py            # audit, ekstraksi fitur, preprocessing
-├── latih.py            # split, CV, training, evaluasi test 1x, simpan model
-├── app.py              # aplikasi Streamlit
-├── models/model_kasus06.joblib   # dibuat ulang saat latih.py dijalankan
-├── reports/            # confusion_matrix.png, ringkasan.json (dibuat latih.py)
-├── notebook/kasus06_colab.ipynb
-└── requirements.txt
-```
-
-## Cara Menjalankan
-
-```bash
-pip install -r requirements.txt
-python latih.py            # melatih dan membuat models/model_kasus06.joblib
-streamlit run app.py       # membuka aplikasi
-```
-
-Di Google Colab: buka `notebook/kasus06_colab.ipynb`, isi `REPO_URL`, lalu jalankan semua sel.
+**Struktur:** `fitur.py` (audit, rekayasa fitur, preprocessing) | `latih.py` (split, CV, training, test 1x, simpan model) | `app.py` (Streamlit) | `models/model_kasus06.joblib` (dibuat ulang oleh `latih.py`) | `notebook/kasus06_colab.ipynb` | `reports/`
+**Menjalankan:** `pip install -r requirements.txt` -> `python latih.py` -> `streamlit run app.py`
 
 ## 1. Audit Data
 
 | Pemeriksaan | Temuan |
 |---|---|
-| Bentuk | 406 baris x 9 kolom |
-| Tipe data | `Year` terbaca string (YYYY-MM-DD), perlu diekstrak menjadi angka tahun; kolom lain sesuai |
-| Duplikat | 0 baris duplikat penuh. 95 `Name` berulang, tetapi spesifikasi/tahun berbeda sehingga bukan duplikat data |
-| Missing value | `Miles_per_Gallon` 8 baris (2,0%), `Horsepower` 6 baris (1,5%); kolom lain lengkap |
-| Nilai tidak wajar | Tidak ada nilai <= 0 pada kolom numerik; tahun valid semua (1970-1982, **tahun 1981 tidak ada**) |
-| Kualitas teks `Name` | Salah ketik: `chevroelt`, `toyouta`, `maxda`, `vokswagen`; singkatan `vw`, `chevy`; korup `honda Accelerationord` (3 baris) |
-| Distribusi kelas | USA 254 (62,6%), Japan 79 (19,5%), Europe 73 (18,0%) -> **tidak seimbang** |
+| Tipe data | `Year` terbaca string (YYYY-MM-DD) -> diubah menjadi angka tahun; kolom lain sesuai |
+| Duplikat | 0 baris duplikat penuh; 95 `Name` berulang tetapi spesifikasi/tahun berbeda (bukan duplikat) |
+| Missing value | `Miles_per_Gallon` 8 baris, `Horsepower` 6 baris; kolom lain lengkap |
+| Nilai tidak wajar | Tidak ada nilai <= 0; tahun valid (1970-1982, tahun 1981 tidak ada) |
+| Kualitas `Name` | Salah ketik (`chevroelt`, `toyouta`, `maxda`, `vokswagen`), alias (`vw`, `chevy`), dan korup (`honda Accelerationord`) |
+| Distribusi kelas | USA 254 (62,6%), Japan 79 (19,5%), Europe 73 (18,0%) -> tidak seimbang |
 
-## 2. Train-Test Split (di awal)
+**Split di awal:** 80:20, stratified, `random_state=42` -> 324 train / 82 test, dilakukan sebelum imputasi/scaling apa pun. Imputasi median dan `StandardScaler` berada di dalam `Pipeline` sehingga hanya dihitung dari data train (median train: HP = 93, MPG = 23).
 
-Split dilakukan **sebelum** imputasi, scaling, atau pemilihan fitur: 80:20, `stratify=Origin`, `random_state=42` -> **324 train / 82 test** dengan proporsi kelas terjaga. Imputasi median dan `StandardScaler` berada di dalam `Pipeline`, sehingga statistiknya hanya dihitung dari data train (saat CV, hanya dari lipatan latih).
+## 2. Feature Engineering dan Keputusan Kolom
 
-## 3. Feature Engineering dan Seleksi Kolom
+**a. Merek dari `Name` -> dibuang (leakage).** Dari 31 merek, seluruhnya hanya muncul pada satu Origin (tebakan "mayoritas per merek" = akurasi 100%). CV pada data train (Logistic Regression): Macro-F1 **0,636 tanpa merek** vs **0,997 dengan merek**. Lonjakan ini adalah kebocoran label, bukan kecerdasan model; model hanya menghafal merek -> negara.
 
-**Analisis merek (kata pertama `Name`).** Setelah koreksi salah ketik terdapat 31 merek. **Seluruh 31 merek hanya muncul pada satu Origin** (mis. Ford, Chevrolet, Plymouth selalu USA; Toyota, Datsun selalu Japan; Peugeot, Fiat selalu Europe), sehingga aturan "tebak kelas mayoritas per merek" menghasilkan akurasi 100%. Pembuktian empiris pada CV 5-fold (data train saja, Logistic Regression):
+**b. Fitur dari `Year`:** `Model_Year` (angka tahun). Bulan/hari selalu 01-01 sehingga tidak informatif.
 
-| Fitur | Accuracy CV | Macro-F1 CV |
-|---|---|---|
-| Tanpa merek | 0,719 | 0,636 |
-| Dengan merek (one-hot) | 0,997 | 0,997 |
+**c. Fitur baru (rasio):** `HP_per_Weight` = Horsepower/Weight x 1000 (tenaga per berat) dan `Disp_per_Cyl` = Displacement/Cylinders (volume per silinder). Dihitung per baris tanpa statistik data, jadi aman dari leakage.
 
-Lonjakan hampir sempurna ini bukan tanda model lebih pintar, melainkan merek **membocorkan label** (merek adalah proxy langsung dari negara asal). Model hanya menghafal tabel merek -> negara, tidak belajar karakteristik teknis, dan gagal pada merek yang tak dikenal. **Keputusan: merek dibuang.**
+**d. Redundansi fitur.** Pada data train, banyak fitur asli berkorelasi sangat tinggi: Cylinders-Displacement r = 0,95, Displacement-Weight 0,94, Displacement-Horsepower 0,91, Cylinders-Weight 0,90, Horsepower-Weight 0,87, MPG-Weight -0,83. Keputusan diambil lewat CV di data train (Macro-F1):
 
-**Keputusan kolom:**
+| Set fitur | n | Logistic Reg. | Random Forest | Rata-rata |
+|---|---|---|---|---|
+| A. Dasar (6 numerik + Model_Year) | 7 | 0,637 | 0,765 | 0,701 |
+| **B. A + dua rasio (terpilih)** | 9 | **0,694** | **0,805** | **0,750** |
+| C. B tanpa `Miles_per_Gallon` | 8 | 0,692 | 0,792 | 0,742 |
+| D. B tanpa `Displacement` & `Cylinders` | 7 | 0,670 | 0,762 | 0,716 |
 
-| Kolom | Keputusan | Alasan |
-|---|---|---|
-| `Name` | **Dibuang** | Teks identitas; merek di dalamnya adalah proxy langsung target (leakage), sisanya nama model yang unik/berisik |
-| `Year` | **Diubah** -> `Model_Year` (int) | Ekstraksi tahun dari YYYY-MM-DD; bulan/hari selalu 01-01 sehingga tidak informatif |
-| `Miles_per_Gallon`, `Cylinders`, `Displacement`, `Horsepower`, `Weight_in_lbs`, `Acceleration` | **Dipakai** | Fitur numerik spesifikasi teknis |
-| `Origin` | Target | - |
+- **Fitur redundan tetap dipertahankan:** membuangnya (set D) justru menurunkan skor, dan Random Forest tidak terganggu korelasi antar fitur. Fitur baru (set B) menaikkan skor pada kedua model (+0,06 LR, +0,04 RF); kenaikan RF masih sebesar satu simpangan baku CV (0,04), jadi dibaca sebagai peningkatan moderat.
+- **`Miles_per_Gallon` dipertahankan.** Ia berpotensi dianggap "diketahui setelah kejadian" karena hasil pengukuran, tetapi bukan hasil/target dan tersedia sebagai spesifikasi mobil; membuangnya menurunkan skor (set C), dan aplikasi tetap menerima nilai kosong.
+- **Kolom dibuang:** `Name` (teks identitas + proxy target). **Missing value:** `Horsepower` dan `Miles_per_Gallon` diimputasi median train; rasio yang bergantung pada nilai kosong ikut diimputasi.
 
-**Missing value:** `Horsepower` (6) dan `Miles_per_Gallon` (8) diimputasi **median dari data train** (HP = 93, MPG = 23) di dalam pipeline. Median dipilih karena tahan terhadap outlier. **Fitur akhir (7):** 6 kolom numerik + `Model_Year`.
+**Fitur akhir (9):** 6 kolom numerik asli, `Model_Year`, `HP_per_Weight`, `Disp_per_Cyl`.
 
-## 4. Perbandingan Model (Pipeline + Stratified 5-Fold CV, data train)
+## 3. Perbandingan Model (Pipeline + Stratified 5-Fold CV, data train)
 
 | Model | Accuracy | Balanced Acc | Macro-F1 (+/- std) |
 |---|---|---|---|
-| **Random Forest** | **0,818** | **0,798** | **0,765 (+/- 0,046)** |
-| Logistic Regression | 0,719 | 0,672 | 0,636 (+/- 0,050) |
-| KNN (k=7) | 0,722 | 0,609 | 0,605 (+/- 0,061) |
+| **Random Forest** | **0,852** | **0,829** | **0,805 (+/- 0,042)** |
+| KNN (k=7) | 0,784 | 0,709 | 0,695 (+/- 0,061) |
+| Logistic Regression | 0,771 | 0,721 | 0,694 (+/- 0,049) |
 
-Model dipilih berdasarkan **Macro-F1** karena kelas tidak seimbang dan Accuracy dapat menyembunyikan kinerja buruk pada kelas minoritas. Logistic Regression dan Random Forest memakai `class_weight="balanced"`. Random Forest unggul jelas (selisih ~0,13 Macro-F1, jauh di atas standar deviasi antar-lipatan), kemungkinan karena batas keputusan antar-negara bersifat non-linear. Model terbaik dilatih ulang pada seluruh data train.
+Model dipilih berdasarkan **Macro-F1** karena kelas tidak seimbang. Random Forest unggul ~0,11 Macro-F1, kemungkinan karena batas antar-negara bersifat non-linear. Logistic Regression dan Random Forest memakai `class_weight="balanced"`.
 
-## 5. Evaluasi pada Data Test (satu kali)
-
-| Metrik | Nilai |
-|---|---|
-| Accuracy | 0,878 |
-| Balanced Accuracy | 0,860 |
-| Macro-Precision / Macro-Recall | 0,825 / 0,860 |
-| **Macro-F1** | **0,839** |
-| Weighted-F1 | 0,882 |
+## 4. Evaluasi Data Test (satu kali) dan Interpretasi
 
 | Kelas | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| Europe | 0,684 | 0,867 | 0,765 | 15 |
-| Japan | 0,812 | 0,812 | 0,812 | 16 |
-| USA | 0,979 | 0,902 | 0,939 | 51 |
+| Europe | 0,650 | 0,867 | 0,743 | 15 |
+| Japan | 0,824 | 0,875 | 0,848 | 16 |
+| USA | 1,000 | 0,882 | 0,938 | 51 |
 
-Confusion matrix (baris = aktual, kolom = prediksi; gambar: `reports/confusion_matrix.png`):
+Macro-Precision 0,825 | Macro-Recall 0,875 | **Macro-F1 0,843** | Weighted-F1 0,885 | Accuracy 0,878. Confusion matrix (baris = aktual; urutan Europe, Japan, USA): `[[13,2,0],[2,14,0],[5,1,45]]`.
 
-| | Pred Europe | Pred Japan | Pred USA |
-|---|---|---|---|
-| **Aktual Europe** | 13 | 2 | 0 |
-| **Aktual Japan** | 2 | 13 | 1 |
-| **Aktual USA** | 4 | 1 | 46 |
+![Confusion Matrix](reports/confusion_matrix.png)
+![Tab Prediksi](reports/app_prediksi.png)
+![Tab Metrik Evaluasi](reports/app_metrik.png)
 
-## 6. Interpretasi
+- **Macro-F1** (rata-rata F1 tiga kelas) menunjukkan model tidak hanya baik pada USA yang mayoritas; Weighted-F1 lebih tinggi karena terdongkrak USA.
+- **USA paling mudah dikenali** (precision 1,000: tidak ada mobil non-USA yang salah diprediksi USA). Fitur terpenting: `Displacement` (0,20), `Disp_per_Cyl` (0,18), `Miles_per_Gallon` (0,12); mobil USA bermesin besar dan boros.
+- **Kelemahan utama:** 5 mobil USA diprediksi Europe, sehingga precision Europe hanya 0,650. Mobil kompak USA era 1970-an mirip mobil kompak Europe/Japan secara teknis.
+- Macro-F1 test (0,843) lebih tinggi dari CV (0,805 +/- 0,042); dengan hanya 82 data test (Europe 15, Japan 16), satu prediksi berbeda mengubah recall ~6,7 poin, sehingga angka test adalah estimasi kasar.
 
-- **Macro-F1 0,839** adalah rata-rata F1 ketiga kelas dengan bobot sama, sehingga menunjukkan model tidak hanya bagus pada USA yang mayoritas. **Weighted-F1 (0,882)** lebih tinggi karena terdongkrak kelas USA.
-- **USA paling mudah dikenali** (F1 0,939): mobil USA cenderung bermesin besar (median displacement 250 vs 97-105 cu in untuk Japan/Europe) dan boros (median MPG 18,5 vs 26,5-31,6). Fitur terpenting model: `Displacement` (0,26), `Weight_in_lbs` (0,16), `Miles_per_Gallon` (0,16).
-- **Kesalahan utama:** 4 mobil USA diprediksi Europe sehingga **precision Europe turun ke 0,684**. Ini wajar karena mobil kompak USA era 1970-an (mis. Pinto, Vega) secara teknis mirip mobil kompak Europe/Japan. Europe vs Japan juga saling tertukar (2 vs 2) karena sama-sama didominasi mobil 4-silinder ringan.
-- Macro-F1 test (0,839) lebih tinggi dari CV (0,765 +/- 0,046). Selisih ini masih dalam kisaran variasi yang wajar mengingat test hanya 82 baris (Europe 15, Japan 16): satu prediksi berbeda saja mengubah recall Europe sekitar 6,7 poin. Angka test sebaiknya dibaca sebagai estimasi kasar, bukan nilai pasti.
+## 5. Keterbatasan
 
-## 7. Keterbatasan
+Data hanya mobil 1970-1982, tidak layak untuk mobil modern. Mobil dengan nama sama pada tahun berbeda nyaris identik, sehingga split acak dapat menaruh "kembaran" di train dan test (skor test sedikit optimistis). Tanpa merek, prediksi dibatasi tumpang-tindih spesifikasi antar negara; ini harga yang sengaja diterima demi menghindari leakage.
 
-- Data hanya mencakup mobil tahun **1970-1982**, sehingga model tidak layak dipakai untuk mobil modern.
-- Mobil dengan nama model sama pada tahun berbeda memiliki spesifikasi nyaris identik (mis. `datsun pl510` 1970 dan 1971). Split acak bisa menaruh "kembaran" di train dan test sehingga skor test sedikit optimistis.
-- Prediksi tanpa merek memang dibatasi tumpang-tindih spesifikasi antar negara; ini harga yang sengaja diterima demi menghindari leakage.
+## 6. Reproduksibilitas
 
-## 8. Reproduksibilitas dan Penyimpanan Model
-
-`random_state=42` di semua tahap. `models/model_kasus06.joblib` berisi dictionary: pipeline lengkap (ekstraksi tahun -> imputasi -> scaling -> Random Forest) beserta metadata (kelas, fitur, rentang input, hasil CV, metrik test, versi scikit-learn). Tidak ada path absolut maupun kredensial; file dibuat ulang setiap `python latih.py` dijalankan. Aplikasi Streamlit menerima input **mentah** (termasuk tahun dan nilai kosong), menampilkan kelas prediksi, probabilitas tiap kelas, serta metrik evaluasi.
+`random_state=42` di semua tahap. `models/model_kasus06.joblib` berisi pipeline lengkap (rekayasa fitur -> imputasi -> scaling -> Random Forest) beserta metadata (kelas, fitur, rentang input, hasil CV, metrik test, versi scikit-learn), tanpa path absolut maupun kredensial. Aplikasi Streamlit menerima input **mentah**, menampilkan kelas prediksi, probabilitas tiap kelas, dan metrik evaluasi.
