@@ -95,3 +95,4 @@ Data hanya mobil 1970-1982, tidak layak untuk mobil modern. Mobil dengan nama sa
 ## 6. Reproduksibilitas
 
 `random_state=42` di semua tahap. `models/model_kasus06.joblib` berisi pipeline lengkap (rekayasa fitur -> imputasi -> scaling -> Random Forest) beserta metadata (kelas, fitur, rentang input, hasil CV, metrik test, versi scikit-learn), tanpa path absolut maupun kredensial. Aplikasi Streamlit menerima input **mentah**, menampilkan kelas prediksi, probabilitas tiap kelas, dan metrik evaluasi.
+`requirements.txt` mengunci `scikit-learn==1.9.1`: pada scikit-learn 1.6-1.7, Random Forest menghasilkan angka sedikit berbeda (Macro-F1 test 0,835 vs 0,843) meskipun `random_state` sama.git
