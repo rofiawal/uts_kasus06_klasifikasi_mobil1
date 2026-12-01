@@ -27,16 +27,13 @@ Klasifikasi multikelas **Origin** (USA / Europe / Japan) dari spesifikasi teknis
 ```mermaid
 flowchart LR
     A["Dataset<br/>406 baris"] --> B["Split 80:20<br/>stratified"]
-    B --> C["Train 324"]
-    B --> D["Test 82<br/>disimpan sampai akhir"]
-    C --> E["Rekayasa fitur<br/>Model_Year + 2 rasio"]
-    E --> F["Imputasi median<br/>+ StandardScaler"]
-    F --> G["CV 5-fold<br/>LR, KNN, RF"]
-    G --> H["Random Forest<br/>terbaik"]
-    H --> I["Evaluasi test<br/>satu kali"]
-    D --> I
-    H --> J[("model_kasus06<br/>.joblib")]
-    J --> K["Aplikasi<br/>Streamlit"]
+    B --> C["Train 324<br/>fitur + CV 5-fold"]
+    B --> D["Test 82<br/>dipakai 1x"]
+    C --> E["Random Forest<br/>terbaik"]
+    E --> F["Evaluasi<br/>test"]
+    D --> F
+    E --> G[("model<br/>.joblib")]
+    G --> H["App<br/>Streamlit"]
 ```
 
 ## 🗂️ Struktur dan Cara Menjalankan
